@@ -22,7 +22,8 @@
     "package": "node scripts/package.mjs",
     "bench:v1": "tsx --conditions=react-server scripts/bench-v1.ts",
     "bench:llm": "tsx scripts/bench-llm.ts",
-    "test:pg": "vitest run --config vitest.pg.config.ts"
+    "test:pg": "vitest run --config vitest.pg.config.ts",
+    "build:admin": "esbuild scripts/admin.ts --bundle --platform=node --target=node22 --format=cjs --external:@electric-sql/pglite --log-level=warning --outfile=dist-admin/admin.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
@@ -56,6 +57,7 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
     "embedded-postgres": "^16.15.0-beta.19",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "shadcn": "^4.23.0",

@@ -3,8 +3,9 @@
 #   docker compose -f docker-compose.sidecar.yml up -d --build
 #
 # Your agent services join the `callwrit` network and call http://callwrit:3000/v1
-# with an API key. Create the app and keys in the UI (http://127.0.0.1:3001, sign in as
-# an approver, "Apps & API keys").
+# with an API key. Create the app and keys with the admin CLI in the container:
+#   docker compose -f docker-compose.sidecar.yml exec callwrit node admin.cjs create-app <id> "<name>"
+#   docker compose -f docker-compose.sidecar.yml exec callwrit node admin.cjs create-key <id> <name> --scopes check,verify
 #
 # Add to YOUR compose file:
 #   services:
@@ -21,7 +22,8 @@
 # Security notes
 #  - /v1 is reachable only on the private `callwrit` network; nothing is published
 #    except the approval UI, bound to 127.0.0.1.
-#  - The UI uses DEMO identities (no IdP). Keep it on localhost / behind your SSO proxy.
+#  - Demo sign-in is OFF by default (audit F3): the UI has no real authentication (no IdP).
+#    To try it on your own machine only, start with CALLWRIT_DEMO_AUTH=1; never on a shared host.
 #  - Set AUTH_SECRET once and keep it: decision-token keys are derived from it.
 services:
   callwrit-db:
@@ -47,7 +49,7 @@ services:
     environment:
       DATABASE_URL: postgres://callwrit:${POSTGRES_PASSWORD:-callwrit-sidecar-local}@callwrit-db:5432/callwrit
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET (>=16 chars) and keep it stable}
-      CALLWRIT_DEMO_AUTH: ${CALLWRIT_DEMO_AUTH:-1}
+      CALLWRIT_DEMO_AUTH: ${CALLWRIT_DEMO_AUTH:-0}
     ports:
       - "127.0.0.1:${CALLWRIT_UI_PORT:-3001}:3000"
     networks: [internal, callwrit]

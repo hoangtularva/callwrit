@@ -2,6 +2,10 @@
 #   cp .env.example .env    # then set AUTH_SECRET (and optionally ANTHROPIC_API_KEY)
 #   docker compose up --build
 #   open http://localhost:3000
+# Demo sign-in is off by default. To try the UI on your own machine only, start with
+#   CALLWRIT_DEMO_AUTH=1 docker compose up --build
+# Without it, manage apps and keys with the admin CLI inside the container:
+#   docker compose exec app node admin.cjs create-app <id> "<name>"
 # With a local LLM in a container (downloads the Ollama image and, on first use, the model):
 #   docker compose --profile llm up --build
 #   docker compose exec ollama ollama pull qwen2.5:3b
@@ -29,9 +33,10 @@ services:
     environment:
       DATABASE_URL: postgres://callwrit:${POSTGRES_PASSWORD:-callwrit-local-only}@db:5432/callwrit
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env (>=16 chars)}
-      # DEMO ONLY: lets anyone who can reach the app pick any demo identity, including
-      # approvers. Safe here only because the port is bound to 127.0.0.1 below.
-      CALLWRIT_DEMO_AUTH: ${CALLWRIT_DEMO_AUTH:-1}
+      # Demo sign-in is OFF by default (audit F3). It lets anyone who can reach the app pick
+      # any demo identity, including approvers. To try the UI on your own machine only:
+      #   CALLWRIT_DEMO_AUTH=1 docker compose up --build
+      CALLWRIT_DEMO_AUTH: ${CALLWRIT_DEMO_AUTH:-0}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CALLWRIT_LLM_MODEL: ${CALLWRIT_LLM_MODEL:-claude-opus-5-5}
       # Ollama running on the host machine (optional; the app works without it)

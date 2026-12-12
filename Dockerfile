@@ -11,7 +11,7 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN npm run build && npm run build:admin
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
@@ -20,6 +20,8 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
+# Admin CLI (create-app, create-key, rotate-token-key, ...): docker compose exec <service> node admin.cjs
+COPY --from=build --chown=app:app /app/dist-admin/admin.cjs ./admin.cjs
 # SQL migrations are applied on first request by src/server/db/client.ts
 COPY --from=build --chown=app:app /app/drizzle ./drizzle
 # Committed real-LLM benchmark reports (shown read-only in the Attack Lab)

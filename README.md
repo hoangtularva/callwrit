@@ -83,11 +83,11 @@ Open **http://localhost:3000** → sign in as **Alice** → *Agent Playground* �
 | Option | Command |
 |---|---|
 | Real local LLM (free, private) | `ollama pull qwen2.5:3b`, then pick *Ollama* in the Playground |
-| Docker (PostgreSQL 16, production build) | set `AUTH_SECRET` in `.env`, then `docker compose up --build -d` |
-| Next to your own services | `docker compose -f docker-compose.sidecar.yml up -d --build` |
+| Docker (PostgreSQL 16, production build) | set `AUTH_SECRET` in `.env`, then `docker compose up --build -d` (demo sign-in off; `CALLWRIT_DEMO_AUTH=1 docker compose up --build -d` to try the UI on your own machine) |
+| Next to your own services | `docker compose -f docker-compose.sidecar.yml up -d --build`, then `docker compose -f docker-compose.sidecar.yml exec callwrit node admin.cjs create-app …` |
 | Codespaces / Dev Containers | open the repo; `.devcontainer/` installs Node 22 and Python 3.12 |
 
-> **Demo identities are not authentication.** Alice/Mallory (members) and Bob (approver) let you explore roles. Keep demo deployments on localhost; see [SECURITY.md](SECURITY.md).
+> **Demo identities are not authentication.** Alice/Mallory (members) and Bob (approver) let you explore roles. Demo sign-in is on with `npm run dev` and **off** in production builds and in Docker; turn it on with `CALLWRIT_DEMO_AUTH=1` only on your own machine. See [SECURITY.md](SECURITY.md).
 
 ## 📸 Screenshots
 
