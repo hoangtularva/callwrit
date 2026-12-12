@@ -104,7 +104,7 @@ Full details, reproductions and test names: [PHASE3_FINDINGS.md](PHASE3_FINDINGS
 | ID | Threat | Status |
 |---|---|---|
 | T28 | Implicit default identity: unauthenticated requests acted as a member | **Fixed (F1)**: no identity without a signed cookie; 401 / sign-in screen |
-| T29 | Demo identity switch = authentication bypass to approver/admin | **Mitigated (F3)**: gated by `CALLWRIT_DEMO_AUTH` (off in production by default); still *by design* not authentication |
+| T29 | Demo identity switch = authentication bypass to approver/admin | **Mitigated (F3)**: gated by `CALLWRIT_DEMO_AUTH` (off in production by default, and off by default in both compose files since the 2026-12 audit fix; enable with `CALLWRIT_DEMO_AUTH=1` on your own machine only); still *by design* not authentication. Docker operators use the bundled admin CLI (`node admin.cjs`) instead of the UI |
 | T30 | IDOR on read models (approvals with exact args, sessions, events) | **Fixed (F4)**: viewer-scoped queries; foreign sessions 404 |
 | T31 | Request-body exhaustion | **Fixed (F5)**: 64 KB streamed cap → 413 |
 | T32 | Script injection / clickjacking defense in depth | **Partly fixed (F6)**: CSP (`frame-ancestors 'none'`, `object-src 'none'`); `'unsafe-inline'` scripts remain |

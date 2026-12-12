@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { deriveEd25519KeyPair, deriveTokenKey } from "../../../packages/core/src/decision-token";
 import { STARTER_POLICY } from "../../../packages/core/src/starter-policy";
 import { hashCanonical, sha256 } from "@/server/core/canonical";
@@ -49,6 +49,26 @@ export async function createApp(db: DB, p: { id: string; name: string; createdBy
     await tx.insert(s.activePolicy).values({ appId: p.id, policyId, version: 1 });
     await writeAudit(tx, { type: "app.created", appId: p.id, actorId: p.createdBy, payload: { name: p.name, policyId } });
     return app;
+  });
+}
+
+/**
+ * Rotate an app's decision-token keys (audit finding F6): bump token_key_version, so every
+ * HMAC key and Ed25519 key pair derived for the app changes. Tokens signed with the old keys
+ * stop verifying at once; offline verifiers need the new key or public key.
+ */
+export async function rotateTokenKey(db: DB, appId: string, actorId: string): Promise<{ appId: string; tokenKeyVersion: number }> {
+  if (appId === "demo") throw new Error("The built-in demo app has no decision-token keys to rotate.");
+  return db.transaction(async (raw) => {
+    const tx = raw as unknown as DB;
+    const [row] = await tx
+      .update(s.apps)
+      .set({ tokenKeyVersion: sql`${s.apps.tokenKeyVersion} + 1` })
+      .where(eq(s.apps.id, appId))
+      .returning({ tokenKeyVersion: s.apps.tokenKeyVersion });
+    if (!row) throw new Error("Unknown app.");
+    await writeAudit(tx, { type: "app.token_key_rotated", appId, severity: "warning", actorId, payload: { tokenKeyVersion: row.tokenKeyVersion } });
+    return { appId, tokenKeyVersion: row.tokenKeyVersion };
   });
 }
 

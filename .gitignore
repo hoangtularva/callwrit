@@ -49,6 +49,7 @@ test-results/
 !.env.example
 packages/*/dist/
 dist-packages/
+dist-admin/
 
 # python
 __pycache__/

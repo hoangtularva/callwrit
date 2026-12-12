@@ -6,3 +6,4 @@ playwright-report
 bench-results
 .env
 .git
+dist-admin

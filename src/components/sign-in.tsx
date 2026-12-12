@@ -65,6 +65,7 @@ export function SignIn({ users, demoAuth }: { users: User[]; demoAuth: boolean }
         ) : (
           <p className="text-sm text-muted-foreground" role="status">
             Sign-in is not configured. Demo identities are disabled on this server (<code>CALLWRIT_DEMO_AUTH</code> is off), and real authentication (OIDC) is not part of this demo.
+            To try the demo on your own machine only, restart with <code>CALLWRIT_DEMO_AUTH=1</code>.
           </p>
         )}
       </div>

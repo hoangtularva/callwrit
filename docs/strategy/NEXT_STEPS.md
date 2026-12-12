@@ -8,7 +8,7 @@ Goal: a global developer can **find, install, trust and use** Callwrit, then lea
 
 State on 2026-11-22: `main` is green locally (121 Vitest, 14 PostgreSQL 16, 22 Playwright on Docker). Commit messages are one line, author Hoang Tu only.
 
-1. **Block 1, task 2:** name chosen: **Callwrit** ([NAME_SHORTLIST.md](NAME_SHORTLIST.md)). Repository code, packages (`@callwrit/*`, PyPI `callwrit`), env vars (`CALLWRIT_*`), headers (`X-Callwrit-*`) and docs renamed. GitHub repo renamed to `hoangtularva/callwrit` with description and topics (no homepage yet). Left: owner runs one WIPO/USPTO search; re-record `docs/media/demo.webm` (still shows the old name); then task 3.
+1. **Block 1, task 2:** name chosen: **Callwrit** ([NAME_SHORTLIST.md](NAME_SHORTLIST.md)). Repository code, packages (`@callwrit/*`, PyPI `callwrit`), env vars (`CALLWRIT_*`), headers (`X-Callwrit-*`) and docs renamed. GitHub repo renamed to `hoangtularva/callwrit` with description and topics (no homepage yet). Left: owner runs one WIPO/USPTO search; re-record `docs/media/demo.webm` (still shows the old name). Tasks 3 and 4 done; next is Block 2.
 2. Deferred dependency majors, revisit monthly: ESLint 10 (waits for `eslint-config-next` plugins: import, jsx-a11y, react), TypeScript 7 (waits for `typescript-eslint` and Next.js support of the new compiler API), `embedded-postgres` 17+ (move tests and `docker-compose` PostgreSQL together, never one alone).
 3. Local cleanup when satisfied with the history rewrite: `git branch -D backup/before-rewrite`.
 4. Optional: analyse llama3.2:3b false positives (`docs/benchmark-llm-models.md`).
@@ -21,8 +21,8 @@ Working rules: never push without tests passing by exit code; one-line commit me
 |---|---|---|---|
 | 1 | Shortlist 5 new names; check npm, PyPI, GitHub, `.dev/.io` domains, trademark databases (WIPO, USPTO) | Claude researches, **owner picks** | one name free on npm + PyPI + domain, no conflicting AI-security trademark found |
 | 2 | Rename across repo, packages, docs, UI; set GitHub description, topics, homepage | Claude | tests green; old name only in history and LICENSING note |
-| 3 | Compose files: demo identities **off** by default, explicit `local-eval` profile (audit F3) | Claude | `docker compose up` refuses demo sign-in unless the profile is chosen; e2e still green |
-| 4 | `admin rotate-token-key <app>` (audit F6); split `service.ts` by use case | Claude | rotation test: old tokens rejected, new ones verify |
+| 3 | ✅ Compose files: demo identities **off** by default, explicit `local-eval` profile (audit F3) | Claude | `docker compose up` refuses demo sign-in unless the profile is chosen; e2e still green. **Done** with an environment variable instead of a profile (`CALLWRIT_DEMO_AUTH=1 docker compose up`): a profile would need a second app service on the same port. Admin CLI ships in the image (`node admin.cjs`) |
+| 4 | ✅ `admin rotate-token-key <app>` (audit F6); split `service.ts` by use case | Claude | rotation test: old tokens rejected, new ones verify. **Done**: `token-rotation.test.ts` (HMAC + Ed25519); `service.ts` split into `integration/v1/` |
 
 ## Block 2: Installable the normal way (weeks 3–4)
 

@@ -60,11 +60,12 @@ Docker Desktop on Windows uses the WSL 2 backend. Official docs: https://docs.do
    cd callwrit
    copy .env.example .env      # set AUTH_SECRET to a random 32+ char string
    docker compose config       # validates the file
+   $env:CALLWRIT_DEMO_AUTH = "1"   # demo sign-in, on your own machine only (off by default in Docker)
    docker compose up --build -d
    docker compose ps           # both services healthy
    docker compose logs app --tail 50
    ```
-4. Open http://localhost:3000. Then run the e2e suite against the stack:
+4. Open http://localhost:3000 and sign in with a demo identity (needs `CALLWRIT_DEMO_AUTH=1` from step 3; without it the sign-in screen says demo identities are disabled, and you manage apps with `docker compose exec app node admin.cjs ...`). Then run the e2e suite against the stack:
    ```powershell
    $env:E2E_BASE_URL = "http://localhost:3000"; npm run test:e2e
    ```

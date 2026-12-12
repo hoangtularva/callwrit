@@ -51,6 +51,10 @@ npm run admin -- create-key myapp runtime --scopes check
 npm run admin -- create-key myapp tools   --scopes verify
 ```
 
+In Docker the same CLI ships in the image: `docker compose exec app node admin.cjs <command>` (sidecar: `docker compose -f docker-compose.sidecar.yml exec callwrit node admin.cjs <command>`). Demo sign-in, and so the UI, is off there unless you start with `CALLWRIT_DEMO_AUTH=1` on your own machine.
+
+`npm run admin -- rotate-token-key myapp` rotates the app's decision-token keys (HMAC key and Ed25519 key pair). Tokens issued before the rotation stop verifying at once; give tool services the new key (`token-key`) or public key (`GET /v1/keys/myapp`). Audited as `app.token_key_rotated`.
+
 Register tools and agents once (admin key):
 
 ```bash
@@ -113,7 +117,7 @@ Offline mode enforces single use per process; use online mode for replicated too
 `@callwrit/core` exposes the pure decision point (`evaluatePolicy`), `compileToolSpec`, provenance helpers and the starter policy. No I/O, no server, no approvals or audit: use it for tests, simulations or as a building block.
 
 ### 3.7 Running Callwrit next to your app
-`docker compose -f docker-compose.sidecar.yml up -d --build`: `/v1` on a private `callwrit` Docker network (your services join it), approval UI on `127.0.0.1:3001`. Packages for offline installation: `npm run package` → `dist-packages/` (three `.tgz`, one `.whl`).
+`docker compose -f docker-compose.sidecar.yml up -d --build`: `/v1` on a private `callwrit` Docker network (your services join it), approval UI on `127.0.0.1:3001` (demo sign-in off by default; create apps and keys with `node admin.cjs` in the container). Packages for offline installation: `npm run package` → `dist-packages/` (three `.tgz`, one `.whl`).
 
 ### 3.8 Policies as code
 Templates (starter, strict approvals, internal-only), YAML export/import and policy unit tests: [policies/README.md](../policies/README.md).
