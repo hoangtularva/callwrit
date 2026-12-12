@@ -112,7 +112,7 @@ flowchart LR
   GW -->|allowed calls + token| UP[Upstream MCP server]
 ```
 
-- **Hexagonal core.** `src/server/enforcement/` holds use cases (`check-tool-call.ts`, `execute-approved.ts`, `session.ts`, `execution.ts`) that depend only on ports (`ports.ts`: `ToolCatalog`, `ResourceResolver`, `ToolRunner`, `DecisionTokenIssuer`, `Clock`). `EnforcementPoint` (pep.ts) is the facade and composition root for the built-in demo (registry, corpus, mock executors); `integration/service.ts#depsFor` is the composition root for an API request (the app's DB-backed catalogs, **no runner**, a token issuer, tenant scope).
+- **Hexagonal core.** `src/server/enforcement/` holds use cases (`check-tool-call.ts`, `execute-approved.ts`, `session.ts`, `execution.ts`) that depend only on ports (`ports.ts`: `ToolCatalog`, `ResourceResolver`, `ToolRunner`, `DecisionTokenIssuer`, `Clock`). `EnforcementPoint` (pep.ts) is the facade and composition root for the built-in demo (registry, corpus, mock executors); `integration/v1/shared.ts#depsFor` is the composition root for an API request (the app's DB-backed catalogs, **no runner**, a token issuer, tenant scope).
 - **Decision-only mode.** Without a runner, ALLOW marks the call `allowed` and issues a token; the host executes and reports `POST /v1/calls/:id/result` (→ `executed`/`failed`; its output becomes untrusted provenance). REVIEW approvals are consumed for a token instead of executed.
 - **Stateless sessions.** API sessions are rebuilt per request from the database; provenance is matched on stored fingerprints (emails/URLs), so no third-party content is kept.
 - **Same rules for everyone.** The demo playground and external apps share the PDP, provenance tracing, approval binding and audit; only the adapters differ.
