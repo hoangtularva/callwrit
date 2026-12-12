@@ -19,6 +19,7 @@ export type AuditEventType =
   | "tool_call.result_reported"
   | "decision_token.verified"
   | "app.created"
+  | "app.token_key_rotated"
   | "api_key.created"
   | "api_key.revoked"
   | "tool_spec.saved"

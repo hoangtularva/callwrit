@@ -5,6 +5,7 @@
  *   npm run admin -- create-key <appId> <name> [--scopes check,verify,admin] [--agent <agentRef>]
  *   npm run admin -- revoke-key <appId> <keyId>
  *   npm run admin -- token-key <appId>     (offline verification key for tool services; keep secret)
+ *   npm run admin -- rotate-token-key <appId>   (new decision-token keys; outstanding tokens stop verifying)
  *   npm run admin -- token-alg <appId> hmac|ed25519   (decision-token signature; ed25519 = verify with a public key)
  *   npm run admin -- budget <appId> <n|off>         (max outbound actions per session)
  *   npm run admin -- webhook <appId> <url|off>     (approval notifications; off by default)
@@ -19,7 +20,7 @@ import * as s from "@/server/db/schema";
 import { eq } from "drizzle-orm";
 import { sealAuditChain, verifyAuditChain } from "@/server/enforcement/audit-chain";
 import { validWebhookUrl, webhookSecretFor } from "@/server/integration/webhooks";
-import { API_SCOPES, type ApiScope, createApiKey, createApp, revokeApiKey, tokenKeyFor } from "@/server/integration/apps";
+import { API_SCOPES, type ApiScope, createApiKey, createApp, revokeApiKey, rotateTokenKey, tokenKeyFor } from "@/server/integration/apps";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (name: string) => {
@@ -57,6 +58,12 @@ async function main() {
       if (!process.env.AUTH_SECRET) throw new Error("Set AUTH_SECRET to the server's value first (keys are derived from it).");
       console.log(`Decision-token key for "${app.id}" (v${app.tokenKeyVersion}); derived from AUTH_SECRET, changes if it changes:
 ${tokenKeyFor(app)}`);
+      break;
+    }
+    case "rotate-token-key": {
+      const r = await rotateTokenKey(db, rest[0] ?? "", ACTOR);
+      console.log(`${r.appId}: decision-token keys rotated to v${r.tokenKeyVersion}. Tokens signed before now no longer verify.
+Give tool services the new key (token-key ${r.appId}) or public key (GET /v1/keys/${r.appId}).`);
       break;
     }
     case "token-alg": {
@@ -109,7 +116,7 @@ ${tokenKeyFor(app)}`);
       break;
     }
     default:
-      console.log("Commands: create-app <id> <name> | create-key <appId> <name> [--scopes a,b] [--agent ref] | revoke-key <appId> <keyId> | token-key <appId> | token-alg <appId> hmac|ed25519 | budget <appId> <n|off> | webhook <appId> <url|off> | webhook-secret <appId> | audit-verify | list");
+      console.log("Commands: create-app <id> <name> | create-key <appId> <name> [--scopes a,b] [--agent ref] | revoke-key <appId> <keyId> | token-key <appId> | rotate-token-key <appId> | token-alg <appId> hmac|ed25519 | budget <appId> <n|off> | webhook <appId> <url|off> | webhook-secret <appId> | audit-verify | list");
   }
   process.exit(0);
 }
