@@ -91,7 +91,7 @@ Open **http://localhost:3000** → sign in as **Alice** → *Agent Playground* �
 
 ## 📸 Screenshots
 
-🎬 [Watch the 40-second walkthrough](docs/media/demo.webm): injection blocked → approval inbox → hash-chained audit → external apps.
+🎬 [Watch the 25-second walkthrough](docs/media/demo.webm): injection blocked → approval inbox → hash-chained audit → external apps.
 
 <table>
   <tr>
