@@ -7,6 +7,12 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # PGlite 0.6 moves from PostgreSQL 18 to 19 and cannot open existing .data/pglite directories.
+      - dependency-name: "@electric-sql/pglite"
+        versions: [">=0.6.0"]
+      - dependency-name: "@electric-sql/pglite-socket"
+        versions: [">=0.3.0"]
   - package-ecosystem: pip
     directory: /sdk/python
     schedule: { interval: weekly }
