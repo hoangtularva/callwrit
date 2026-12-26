@@ -8,7 +8,7 @@ Goal: a global developer can **find, install, trust and use** Callwrit, then lea
 
 State on 2026-11-22: `main` is green locally (121 Vitest, 14 PostgreSQL 16, 22 Playwright on Docker). Commit messages are one line, author Hoang Tu only.
 
-1. **Block 1, task 2:** name chosen: **Callwrit** ([NAME_SHORTLIST.md](NAME_SHORTLIST.md)). Repository code, packages (`@callwrit/*`, PyPI `callwrit`), env vars (`CALLWRIT_*`), headers (`X-Callwrit-*`) and docs renamed. GitHub repo renamed to `hoangtularva/callwrit` with description and topics (no homepage yet). Left: owner runs one WIPO/USPTO search; re-record `docs/media/demo.webm` (still shows the old name). Tasks 3 and 4 done; next is Block 2.
+1. **Block 1, task 2:** name chosen: **Callwrit** ([NAME_SHORTLIST.md](NAME_SHORTLIST.md)). Repository code, packages (`@callwrit/*`, PyPI `callwrit`), env vars (`CALLWRIT_*`), headers (`X-Callwrit-*`) and docs renamed. GitHub repo renamed to `hoangtularva/callwrit` with description and topics (no homepage yet). `docs/media/demo.webm` re-recorded with the new name. Left: owner runs one WIPO/USPTO search. Tasks 3 and 4 done; next is Block 2.
 2. Deferred dependency majors, revisit monthly: ESLint 10 (waits for `eslint-config-next` plugins: import, jsx-a11y, react), TypeScript 7 (waits for `typescript-eslint` and Next.js support of the new compiler API), `embedded-postgres` 17+ (move tests and `docker-compose` PostgreSQL together, never one alone).
 3. Local cleanup when satisfied with the history rewrite: `git branch -D backup/before-rewrite`.
 4. Optional: analyse llama3.2:3b false positives (`docs/benchmark-llm-models.md`).
