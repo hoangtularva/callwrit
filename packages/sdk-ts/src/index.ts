@@ -1,5 +1,5 @@
 /**
- * @callwrit/sdk — guard any agent's tool calls with an Callwrit server.
+ * @callwrit/sdk — guard any agent's tool calls with a Callwrit server.
  *
  *   const ag = new Callwrit({ baseUrl, apiKey });
  *   const session = await ag.startSession({ userRef, agentId, prompt, mandate: { tools: ["send_email"] } });

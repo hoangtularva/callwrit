@@ -28,8 +28,8 @@ Working rules: never push without tests passing by exit code; one-line commit me
 
 | # | Task | Who | Done when |
 |---|---|---|---|
-| 5 | Create npm organisation and PyPI project under the new name, with 2FA; enable trusted publishing (no long-lived tokens) | **owner** (accounts), Claude (CI workflow) | publish workflow runs from a tag |
-| 6 | Release `v0.2.0`: `CHANGELOG.md`, GitHub Release, Docker image on GHCR, npm + PyPI packages with provenance | Claude, **owner approves the release** | `npm install`, `pip install`, `npx …-mcp`, `docker run ghcr.io/…` work from a clean machine (CI job) |
+| 5 | 🟡 CI workflow ready ([RELEASING.md](../RELEASING.md)); accounts left. Create npm organisation and PyPI project under the new name, with 2FA; enable trusted publishing (no long-lived tokens) | **owner** (accounts), Claude (CI workflow) | publish workflow runs from a tag |
+| 6 | 🟡 Prepared, not released: `CHANGELOG.md`, versions, clean-machine job. Release `v0.2.0`: `CHANGELOG.md`, GitHub Release, Docker image on GHCR, npm + PyPI packages with provenance | Claude, **owner approves the release** | `npm install`, `pip install`, `npx …-mcp`, `docker run ghcr.io/…` work from a clean machine (CI job) |
 | 7 | README: "integrate in 5 minutes" (MCP gateway + SDK) at the top, portfolio material lower, demo video embedded | Claude | a new reader reaches a working guarded call by following the README only |
 
 ## Block 3: Meet users (weeks 5–6)
@@ -50,6 +50,7 @@ Working rules: never push without tests passing by exit code; one-line commit me
 
 ## Housekeeping (any time, small)
 
+- PGlite 0.6 (PostgreSQL 19) cannot open data created by 0.5 (PostgreSQL 18). Dependabot ignores it until there is a tested dump-and-restore path for `.data/pglite`, including the audit log.
 - Dependabot: merge #9 (minor/patch group, CI green); close #8 (TypeScript 7, fails CI) until the toolchain supports it; review the GitHub Actions major bumps (#1–#3).
 - Analyse the llama3.2:3b false positives (53.9%): split schema-correct blocks from fixable error messages.
 - Enable 2FA on the GitHub account (owner).

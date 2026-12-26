@@ -19,6 +19,8 @@ upstream MCP server (stdio or Streamable HTTP)
 
 ## Use with Claude Desktop
 
+On the Callwrit server (a clone of the repository, or `node admin.cjs …` in the Docker image):
+
 ```bash
 npm run admin -- create-app desktop "My desktop"
 npm run admin -- create-key desktop gateway --scopes check
@@ -31,15 +33,15 @@ npm run admin -- create-key desktop gateway-admin --scopes admin   # lets the ga
 {
   "mcpServers": {
     "email (guarded)": {
-      "command": "node",
-      "args": ["/path/to/callwrit/packages/mcp-gateway/dist/cli.js", "/path/to/callwrit-mcp.json"],
+      "command": "npx",
+      "args": ["-y", "@callwrit/mcp-gateway", "/path/to/callwrit-mcp.json"],
       "env": { "CALLWRIT_API_KEY": "agk_…", "CALLWRIT_ADMIN_KEY": "agk_…" }
     }
   }
 }
 ```
 
-Claude Code: `claude mcp add email-guarded -- node /path/to/dist/cli.js /path/to/callwrit-mcp.json`.
+Claude Code: `claude mcp add email-guarded -- npx -y @callwrit/mcp-gateway /path/to/callwrit-mcp.json`.
 
 See [callwrit-mcp.example.json](callwrit-mcp.example.json). Values written as `env:NAME` are read from the environment, so keys never sit in the config file.
 

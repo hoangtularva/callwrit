@@ -1,6 +1,10 @@
 # callwrit (Python)
 
-Guard the tool calls of **any** Python agent (plain functions, LangChain/LangGraph tools, CrewAI, AutoGen, your own loop) with an Callwrit server. Zero dependencies, Python ≥ 3.10.
+Guard the tool calls of **any** Python agent (plain functions, LangChain/LangGraph tools, CrewAI, AutoGen, your own loop) with a Callwrit server. Zero dependencies, Python ≥ 3.10.
+
+```bash
+pip install callwrit
+```
 
 ```python
 from callwrit import Callwrit, CallwritBlocked, ApprovalRequired
