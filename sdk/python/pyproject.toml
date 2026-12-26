@@ -4,12 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "callwrit"
-version = "0.1.0"
-description = "Guard AI agent tool calls with an Callwrit server (ALLOW / REVIEW / BLOCK, decision tokens). Zero dependencies."
+version = "0.2.0"
+description = "Guard AI agent tool calls with a Callwrit server (ALLOW / REVIEW / BLOCK, decision tokens). Zero dependencies."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["ai-agents", "ai-security", "authorization", "tool-calling", "llm"]
+
+[project.urls]
+Repository = "https://github.com/hoangtularva/callwrit"
+Issues = "https://github.com/hoangtularva/callwrit/issues"
+Changelog = "https://github.com/hoangtularva/callwrit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 ed25519 = ["cryptography>=42"]

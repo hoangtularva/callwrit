@@ -49,7 +49,7 @@ def verify_decision_token(token: str, *, tool: str, args: dict, key: str | None 
     """
     parts = token.split(".") if isinstance(token, str) else []
     if len(parts) != 3 or parts[0] not in ("agt1", "agt2"):
-        raise TokenError("MALFORMED", "Not an Callwrit decision token.")
+        raise TokenError("MALFORMED", "Not a Callwrit decision token.")
     signed = f"{parts[0]}.{parts[1]}".encode()
     if parts[0] == "agt1":
         if not key:

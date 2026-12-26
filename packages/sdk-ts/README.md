@@ -1,6 +1,10 @@
 # @callwrit/sdk
 
-Guard the tool calls of **any** TypeScript/JavaScript agent with an Callwrit server. Every call is checked before it runs: **ALLOW** (runs, with a signed single-use decision token), **REVIEW** (a human approves in the Approval Inbox) or **BLOCK** (never runs, with reasons). No runtime dependencies.
+Guard the tool calls of **any** TypeScript/JavaScript agent with a Callwrit server. Every call is checked before it runs: **ALLOW** (runs, with a signed single-use decision token), **REVIEW** (a human approves in the Approval Inbox) or **BLOCK** (never runs, with reasons). No runtime dependencies.
+
+```bash
+npm install @callwrit/sdk
+```
 
 ```ts
 import { Callwrit, CallwritBlockedError, ApprovalRequiredError, guardTools } from "@callwrit/sdk";

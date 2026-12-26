@@ -1,8 +1,13 @@
 {
   "name": "@callwrit/mcp-gateway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP proxy that checks every tools/call with Callwrit before it reaches the upstream MCP server.",
   "license": "AGPL-3.0-only",
+  "repository": { "type": "git", "url": "git+https://github.com/hoangtularva/callwrit.git", "directory": "packages/mcp-gateway" },
+  "homepage": "https://github.com/hoangtularva/callwrit#readme",
+  "bugs": "https://github.com/hoangtularva/callwrit/issues",
+  "keywords": ["mcp", "model-context-protocol", "ai-agents", "ai-security", "gateway"],
+  "publishConfig": { "access": "public" },
   "type": "module",
   "bin": { "callwrit-mcp": "./dist/cli.js" },
   "main": "./dist/gateway.js",
@@ -12,6 +17,6 @@
     "build": "esbuild src/cli.ts src/gateway.ts --bundle --platform=node --format=esm --target=node20 --external:@modelcontextprotocol/sdk --outdir=dist"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "1.32.3"
   }
 }

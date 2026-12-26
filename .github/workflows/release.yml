@@ -1,0 +1,173 @@
+# Runs from a tag: git tag v0.2.0 && git push origin v0.2.0. Set-up and steps: docs/RELEASING.md
+# npm and PyPI use trusted publishing (OIDC): there are no long-lived tokens to store or leak.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Tag, versions and changelog agree
+        run: node scripts/version.mjs check "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run package
+      - run: node scripts/version.mjs notes > dist-packages/NOTES.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist-packages/
+          if-no-files-found: error
+
+  # The "release" environment holds the owner's approval (required reviewer).
+  npm:
+    needs: [ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist-packages
+      - run: npm install -g npm@11
+      - name: Publish (skips versions already on npm, so the job can be re-run)
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for name in core sdk mcp-gateway; do
+            if [ "$(npm view "@callwrit/$name@$version" version 2>/dev/null)" = "$version" ]; then
+              echo "@callwrit/$name@$version is already published"
+            else
+              npm publish "./dist-packages/callwrit-$name-$version.tgz" --access public --provenance
+            fi
+          done
+
+  pypi:
+    needs: [ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist-packages
+      - run: mkdir dist && cp dist-packages/*.whl dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true
+
+  docker:
+    needs: [ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+
+  # A clean machine with no checkout: installs what users install.
+  smoke:
+    needs: [npm, pypi, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: read
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: npm install (retries while the registry catches up)
+        run: |
+          npm init -y >/dev/null
+          for i in 1 2 3 4 5 6; do npm install "@callwrit/core@$VERSION" "@callwrit/sdk@$VERSION" && break; [ "$i" = 6 ] && exit 1; sleep 20; done
+          node --input-type=module -e 'await import("@callwrit/core"); const { Callwrit } = await import("@callwrit/sdk"); if (!Callwrit) process.exit(1)'
+      - name: npx
+        run: |
+          out="$(npx -y "@callwrit/mcp-gateway@$VERSION" 2>&1 || true)"; echo "$out"
+          grep -q "usage: callwrit-mcp" <<<"$out"
+      - name: pip install
+        run: |
+          for i in 1 2 3 4 5 6; do pip install --no-cache-dir "callwrit==$VERSION" && break; [ "$i" = 6 ] && exit 1; sleep 20; done
+          python -c 'import callwrit, os; assert callwrit.__version__ == os.environ["VERSION"]'
+      - name: docker run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/$GITHUB_REPOSITORY:$VERSION"
+          opts=(-e PGLITE_DIR=/tmp/pglite -e AUTH_SECRET=smoke-test-only-0123456789)
+          docker run --rm "${opts[@]}" "$image" node admin.cjs create-app smoke Smoke   # database + migrations
+          docker run -d --name callwrit -p 3000:3000 "${opts[@]}" "$image"
+          for i in $(seq 30); do curl -fsS http://localhost:3000/v1/health && break; [ "$i" = 30 ] && { docker logs callwrit; exit 1; }; sleep 2; done
+
+  github-release:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist-packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file dist-packages/NOTES.md dist-packages/*.tgz dist-packages/*.whl

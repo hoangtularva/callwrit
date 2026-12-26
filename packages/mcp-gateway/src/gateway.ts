@@ -12,6 +12,9 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, type CallToolResult, ListToolsRequestSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { Callwrit, CallwritBlockedError, ApprovalRequiredError, type Session } from "../../sdk-ts/src/index";
 
+/** Kept in step with package.json by scripts/version.mjs. */
+export const VERSION = "0.2.0";
+
 export interface ToolRole {
   kind: "source" | "sink";
   risk: "low" | "medium" | "high" | "critical";
@@ -52,7 +55,7 @@ export class McpGateway {
     private readonly upstream: Client,
     private readonly ag = new Callwrit({ baseUrl: cfg.callwrit.baseUrl, apiKey: cfg.callwrit.apiKey, timeoutMs: cfg.callwrit.timeoutMs }),
   ) {
-    this.server = new Server({ name: "callwrit-gateway", version: "0.1.0" }, { capabilities: { tools: {} } });
+    this.server = new Server({ name: "callwrit-gateway", version: VERSION }, { capabilities: { tools: {} } });
     this.server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: this.exposed }));
     this.server.setRequestHandler(CallToolRequestSchema, (req) => this.call(req.params.name, (req.params.arguments ?? {}) as Record<string, unknown>));
   }

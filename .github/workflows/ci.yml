@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # release.yml runs the same checks on the tag
 
 permissions:
   contents: read
@@ -21,6 +22,8 @@ jobs:
       - run: npm ci
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
+      - name: One version everywhere
+        run: node scripts/version.mjs check
       - name: Lint
         run: npm run lint
       - name: Typecheck

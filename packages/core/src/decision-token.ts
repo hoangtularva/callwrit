@@ -83,7 +83,7 @@ export function verifyDecisionToken(
 ): TokenCheck {
   const parts = typeof token === "string" ? token.split(".") : [];
   if (parts.length !== 3 || (parts[0] !== PREFIX && parts[0] !== PREFIX_ED))
-    return { ok: false, code: "MALFORMED", message: "Not an Callwrit decision token." };
+    return { ok: false, code: "MALFORMED", message: "Not a Callwrit decision token." };
   const [kind, body, sig] = parts;
   const got = Buffer.from(sig, "base64url");
   if (kind === PREFIX) {

@@ -11,7 +11,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { type GatewayConfig, McpGateway } from "./gateway";
+import { type GatewayConfig, McpGateway, VERSION } from "./gateway";
 
 type FileConfig = GatewayConfig & {
   upstream: { command: string; args?: string[]; env?: Record<string, string> } | { url: string };
@@ -33,7 +33,7 @@ async function main() {
   if (!file) throw new Error("usage: callwrit-mcp <config.json>");
   const cfg = resolveEnv(JSON.parse(fs.readFileSync(file, "utf8"))) as FileConfig;
 
-  const upstream = new Client({ name: "callwrit-gateway", version: "0.1.0" });
+  const upstream = new Client({ name: "callwrit-gateway", version: VERSION });
   await upstream.connect(
     "url" in cfg.upstream
       ? new StreamableHTTPClientTransport(new URL(cfg.upstream.url))

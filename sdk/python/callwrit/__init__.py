@@ -7,4 +7,4 @@ __all__ = [
     "Callwrit", "CallwritBlocked", "ApprovalRequired", "Session", "ToolContext", "guarded",
     "detect_injection_signals", "extract_fingerprints", "TokenError", "TokenVerifier", "verify_decision_token",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

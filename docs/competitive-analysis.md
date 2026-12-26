@@ -13,7 +13,7 @@ Its narrower, testable focus is the combination below. We did not find this comb
 3. **Approval binding with explicit replay semantics.** An approval is bound to the hash of tool call id, session, user, agent, tool, args and policy version. It executes once, in a row-locked transaction with a unique idempotency key. It is invalidated by a policy change and checked for expiry.
 4. **A reproducible benchmark that ships with the code.** It compares the same agent with and without the guard, and reports false positives and a worst-case "rubber-stamp reviewer" ASR next to the headline numbers.
 
-Research prior art is stronger than Callwrit on (1). CaMeL (Debenedetti et al., 2025) does capability and provenance tracking inside a custom interpreter, with a privileged/quarantined LLM split. Callwrit is a lighter, framework-agnostic approximation at the PEP: value-level matching only, no full data-flow tracking. See *Limitations*.
+Research prior art is stronger tha Callwrit on (1). CaMeL (Debenedetti et al., 2025) does capability and provenance tracking inside a custom interpreter, with a privileged/quarantined LLM split. Callwrit is a lighter, framework-agnostic approximation at the PEP: value-level matching only, no full data-flow tracking. See *Limitations*.
 
 ## Product-by-product
 
